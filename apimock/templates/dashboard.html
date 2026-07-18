@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>apimock Dashboard</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .card { background: white; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1, h2 { margin-top: 0; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #f9f9f9; }
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; color: white; }
+        .badge.GET { background: #61affe; }
+        .badge.POST { background: #49cc90; }
+        .badge.PUT { background: #fca130; }
+        .badge.DELETE { background: #f93e3e; }
+        .status-200 { color: green; }
+        .status-error { color: red; }
+        button { background: #333; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #555; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>apimock Dashboard</h1>
+        
+        <div class="card">
+            <h2>Controls</h2>
+            <form action="/__apimock__/toggle_errors" method="POST">
+                <p>Global Error Injection: <strong>{{ 'ON' if global_errors else 'OFF' }}</strong></p>
+                <button type="submit">Toggle Errors</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Mocked Routes</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Path</th>
+                        <th>Delay (ms)</th>
+                        <th>Error Rate (%)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for route in routes %}
+                    <tr>
+                        <td><span class="badge {{ route.method }}">{{ route.method }}</span></td>
+                        <td>{{ route.path }}</td>
+                        <td>{{ route.delay }}</td>
+                        <td>{{ route.error_rate }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Recent Requests</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Method</th>
+                        <th>Path</th>
+                        <th>Status</th>
+                        <th>IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in history %}
+                    <tr>
+                        <td>{{ req.timestamp }}</td>
+                        <td><span class="badge {{ req.method }}">{{ req.method }}</span></td>
+                        <td>{{ req.path }}</td>
+                        <td class="{{ 'status-200' if req.status == 200 else 'status-error' }}">{{ req.status }}</td>
+                        <td>{{ req.ip }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        setInterval(function() {
+            window.location.reload();
+        }, 5000);
+    </script>
+</body>
+</html>
